@@ -1,39 +1,61 @@
-"""Safe, randomized upload storage for portfolio image and CV assets."""
+"""Validated storage for portfolio files, outside executable/static web paths."""
+from io import BytesIO
 from pathlib import Path
 from uuid import uuid4
 from werkzeug.utils import secure_filename
 from flask import current_app
 from PIL import Image
+from pypdf import PdfReader
 
-ALLOWED = {'profile': {'png', 'jpg', 'jpeg', 'webp'}, 'project': {'png', 'jpg', 'jpeg', 'webp'}, 'education': {'png', 'jpg', 'jpeg', 'webp'}, 'cv': {'pdf'}}
-MAX_BYTES = {'profile': 5 * 1024 * 1024, 'project': 5 * 1024 * 1024, 'education': 2 * 1024 * 1024, 'cv': 8 * 1024 * 1024}
-class UploadError(ValueError): pass
+IMAGE_EXTENSIONS = {'png': 'PNG', 'jpg': 'JPEG', 'jpeg': 'JPEG', 'webp': 'WEBP'}
+ALLOWED = {'profile': set(IMAGE_EXTENSIONS), 'project': set(IMAGE_EXTENSIONS),
+           'education': set(IMAGE_EXTENSIONS), 'cv': {'pdf'}}
+MAX_BYTES = {'profile': 5 * 1024 * 1024, 'project': 5 * 1024 * 1024,
+             'education': 2 * 1024 * 1024, 'cv': 8 * 1024 * 1024}
+
+class UploadError(ValueError):
+    pass
+
 class FileStorageService:
-    """Abstraction boundary for upload validation and persistence."""
+    """Validate real file structure, then store with a random name."""
     def save(self, file_storage, purpose):
         if purpose not in ALLOWED: raise UploadError('Tipo de archivo no permitido.')
         if not file_storage or not file_storage.filename: raise UploadError('Seleccioná un archivo.')
         original = secure_filename(file_storage.filename)
         if '.' not in original: raise UploadError('El archivo debe tener extensión válida.')
-        ext = original.rsplit('.', 1)[1].lower()
-        if ext not in ALLOWED[purpose]: raise UploadError('Extensión no permitida.')
+        extension = original.rsplit('.', 1)[1].lower()
+        if extension not in ALLOWED[purpose]: raise UploadError('Extensión no permitida.')
         data = file_storage.read(MAX_BYTES[purpose] + 1)
         file_storage.seek(0)
-        if not data or len(data) > MAX_BYTES[purpose]: raise UploadError('El archivo está vacío o supera el tamaño permitido.')
+        if not data or len(data) > MAX_BYTES[purpose]:
+            raise UploadError('El archivo está vacío o supera el tamaño permitido.')
         if purpose == 'cv':
-            if not data.startswith(b'%PDF-'): raise UploadError('El archivo no parece ser un PDF válido.')
+            try:
+                if not data.startswith(b'%PDF-'): raise ValueError('Invalid PDF header')
+                reader = PdfReader(BytesIO(data), strict=True)
+                if reader.is_encrypted or len(reader.pages) < 1: raise ValueError('No readable pages')
+                _ = reader.pages[0].mediabox
+            except Exception as exc:
+                raise UploadError('El archivo no es un PDF válido o está dañado.') from exc
         else:
             try:
-                import io
-                with Image.open(io.BytesIO(data)) as image:
-                    image.verify()
-            except Exception as exc: raise UploadError('La imagen no es válida.') from exc
+                image = Image.open(BytesIO(data))
+                actual_format = image.format
+                if image.width > 12000 or image.height > 12000 or image.width * image.height > 40000000:
+                    raise UploadError('La imagen supera las dimensiones máximas permitidas.')
+                image.verify()
+                if actual_format != IMAGE_EXTENSIONS[extension]:
+                    raise UploadError('La extensión no coincide con el formato real de la imagen.')
+            except UploadError:
+                raise
+            except Exception as exc:
+                raise UploadError('La imagen no es válida.') from exc
         folder = Path(current_app.config['UPLOAD_FOLDER']) / purpose
         folder.mkdir(parents=True, exist_ok=True)
-        filename = f'{uuid4().hex}.{ext}'
-        destination = folder / filename
-        destination.write_bytes(data)
+        filename = f'{uuid4().hex}.{extension}'
+        (folder / filename).write_bytes(data)
         return f'{purpose}/{filename}'
+
     def delete(self, relative_path):
         if not relative_path: return
         root = Path(current_app.config['UPLOAD_FOLDER']).resolve()

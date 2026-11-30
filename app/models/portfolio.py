@@ -20,6 +20,7 @@ class Profile(TimestampedEntity):
 
     @classmethod
     def get_or_create(cls):
+        # ENCAPSULAMIENTO: centraliza el acceso al único perfil y evita crear otro desde las rutas.
         """Return the existing primary profile, creating it only when absent.
 
         All application code that needs a profile must use this method instead
@@ -65,6 +66,7 @@ class Skill(TimestampedEntity):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
     category = db.Column(db.Enum('hard', 'soft', name='skill_category', validate_strings=True), nullable=False)
+    group_name = db.Column(db.String(100))
     level = db.Column(db.SmallInteger, nullable=False, default=50)
     sort_order = db.Column(db.Integer, nullable=False, default=0)
     __table_args__ = (db.CheckConstraint('level >= 0 AND level <= 100', name='ck_skill_level'), db.UniqueConstraint('name', 'category', name='uq_skill_name_category'))

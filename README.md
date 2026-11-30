@@ -1,6 +1,6 @@
 # Portfolio Full Stack — backend
 
-Backend Flask para el proyecto integrador. La interfaz pública completa y el dashboard visual se desarrollarán en etapas posteriores.
+Aplicación Flask del proyecto integrador: portfolio público y panel administrativo. La etapa actual cubre el CRUD del panel; los controles inline y modales desde la vista pública quedan para la etapa 4B.
 
 ## Requisitos
 
@@ -17,13 +17,13 @@ Editá `.env`: definí `SECRET_KEY` con un secreto aleatorio y `DATABASE_URL` co
 
 ## Migraciones
 
+Las migraciones ya están inicializadas en este repositorio. No ejecutes `db init`. Para aplicar cambios pendientes a una base configurada:
+
 ```powershell
-flask --app run.py db init
-flask --app run.py db migrate -m "initial schema"
 flask --app run.py db upgrade
 ```
 
-Revisá la migración autogenerada antes de aplicarla a una base de producción. `db init` se ejecuta una sola vez para inicializar el repositorio de migraciones.
+Revisá cada migración nueva antes de aplicarla a producción.
 
 ## Administrador
 
@@ -42,6 +42,18 @@ flask --app run.py run --debug
 Portfolio público: `/`; CV: `/cv`; salud: `/health`; autenticación: `/auth/login`; endpoint administrativo protegido: `/admin/`; lectura base de perfil: `/api/profile`.
 
 Para probar el aspecto con datos explícitamente ficticios: `flask --app run.py seed-demo`. Para borrarlos: `flask --app run.py clear-demo`.
+
+## Panel de administración
+
+Ingresá desde `/auth/login`. El sidebar permite editar perfil, experiencias, educación, habilidades, proyectos, redes/contactos y tecnologías. Las tecnologías se incorporan desde el formulario de proyectos; no se pueden borrar mientras estén asociadas. Cada POST usa CSRF.
+
+Las imágenes y el CV se guardan bajo `instance/uploads`, fuera de `static`. Configurá `SESSION_COOKIE_SECURE=true` cuando el sitio esté servido sobre HTTPS.
+
+El campo `skills.group_name` requiere la migración nueva `b91d48e2f6ac` (después de `a02661f96168`). Aplicala con:
+
+```powershell
+flask --app run.py db upgrade
+```
 
 ## Pruebas
 

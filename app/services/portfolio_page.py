@@ -1,4 +1,5 @@
 """Assemble public page data with eager-loaded SQL queries."""
+import re
 from urllib.parse import quote_plus, urlsplit
 from sqlalchemy.orm import selectinload
 from ..models import Profile, Experience, Education, Skill, Project, Technology, SocialLink
@@ -16,6 +17,20 @@ def safe_http_url(value):
     except (TypeError, ValueError):
         return None
 
+def safe_contact_url(value):
+    if not value: return None
+    safe_web = safe_http_url(value)
+    if safe_web: return safe_web
+    try:
+        candidate = value.strip()
+        if any(character in candidate for character in "\\\r\n\t"): return None
+        parsed = urlsplit(candidate)
+        if parsed.scheme.lower() == "mailto" and re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", parsed.path) and not parsed.query and not parsed.fragment:
+            return candidate
+    except (TypeError, ValueError):
+        pass
+    return None
+
 class PortfolioPageService:
     """Read and shape database content for templates, without mutating it."""
     @staticmethod
@@ -30,12 +45,17 @@ class PortfolioPageService:
         technologies = Technology.query.order_by(Technology.name).all()
         project_cards = [{"project": p, "repository_url": safe_http_url(p.repository_url),
                           "demo_url": safe_http_url(p.demo_url)} for p in projects]
-        contacts = [{"link": link, "url": safe_http_url(link.url)} for link in social_links]
+        contacts = [{"link": link, "url": safe_contact_url(link.url)} for link in social_links]
         map_url = None
         if profile and profile.location and profile.location.strip():
             map_url = "https://maps.google.com/maps?q=" + quote_plus(profile.location.strip()) + "&output=embed"
+        hard_skills = [s for s in skills if s.category == "hard"]
+        hard_groups = {}
+        for skill in hard_skills:
+            hard_groups.setdefault(skill.group_name or "", []).append(skill)
         return {"profile": profile, "experiences": experiences, "education_items": education,
-                "hard_skills": [s for s in skills if s.category == "hard"],
+                "hard_skills": hard_skills,
+                "hard_skill_groups": [{"name": name, "skills": items} for name, items in hard_groups.items()],
                 "soft_skills": [s for s in skills if s.category == "soft"],
                 "projects": project_cards, "technologies": technologies,
                 "social_links": contacts, "map_embed_url": map_url}
