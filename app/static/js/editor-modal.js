@@ -59,7 +59,13 @@
       window.location.reload();
     } catch (error) {
       const box = host.querySelector('[data-modal-dialog] .modal-content');
-      if (box) box.insertAdjacentHTML('afterbegin', `<p class="modal-error" role="alert">${error.message}</p>`);
+      if (box) {
+        const notice = document.createElement('p');
+        notice.className = 'modal-error';
+        notice.setAttribute('role', 'alert');
+        notice.textContent = error.message;
+        box.prepend(notice);
+      }
       if (submit) submit.disabled = false;
     }
   });

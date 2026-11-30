@@ -2,7 +2,7 @@ import re
 from urllib.parse import urlsplit
 from flask_wtf import FlaskForm
 from wtforms import (StringField, TextAreaField, DateField, IntegerField, SelectField,
-                     SelectMultipleField, FileField, BooleanField, SubmitField)
+                     SelectMultipleField, FileField, BooleanField, SubmitField, SelectChoice)
 from wtforms.validators import DataRequired, Optional, Length, NumberRange, ValidationError
 
 
@@ -69,7 +69,7 @@ class EducationForm(FlaskForm):
     description = TextAreaField('Descripción', validators=[Optional(), Length(max=10000)])
     start_date = DateField('Fecha de inicio', validators=[DataRequired()], format='%Y-%m-%d')
     end_date = DateField('Fecha de finalización (opcional)', validators=[Optional()], format='%Y-%m-%d')
-    status = SelectField('Estado', choices=[('in_progress', 'En curso'), ('completed', 'Finalizado')], validators=[DataRequired()])
+    status = SelectField('Estado', choices=[SelectChoice('in_progress', 'En curso'), SelectChoice('completed', 'Finalizado')], validators=[DataRequired()])
     sort_order = IntegerField('Orden', validators=[Optional(), NumberRange(min=0, max=100000)])
     institution_logo = FileField('Logo de la institución')
     remove_institution_logo = BooleanField('Quitar logo actual')
@@ -78,7 +78,7 @@ class EducationForm(FlaskForm):
 
 class SkillForm(FlaskForm):
     name = StringField('Habilidad', validators=[DataRequired(), Length(max=100)])
-    category = SelectField('Categoría', choices=[('hard', 'Hard Skill'), ('soft', 'Soft Skill')], validators=[DataRequired()])
+    category = SelectField('Categoría', choices=[SelectChoice('hard', 'Hard Skill'), SelectChoice('soft', 'Soft Skill')], validators=[DataRequired()])
     group_name = StringField('Subcategoría (opcional)', validators=[Optional(), Length(max=100)])
     level = IntegerField('Nivel (0–100)', validators=[DataRequired(), NumberRange(min=0, max=100)])
     sort_order = IntegerField('Orden', validators=[Optional(), NumberRange(min=0, max=100000)])

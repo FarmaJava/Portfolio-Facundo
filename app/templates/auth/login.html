@@ -1,1 +1,28 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Acceso administrador</title><body><main><h1>Acceso de administración</h1>{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<p role="alert">{{ message }}</p>{% endfor %}{% endwith %}<form method="post">{{ form.hidden_tag() }}<p>{{ form.username.label }} {{ form.username(autocomplete="username") }}{% for error in form.username.errors %}<small>{{ error }}</small>{% endfor %}</p><p>{{ form.password.label }} {{ form.password(autocomplete="current-password") }}{% for error in form.password.errors %}<small>{{ error }}</small>{% endfor %}</p>{{ form.submit() }}</form></main></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Acceso privado de administración del portfolio.">
+  <meta name="theme-color" content="#090b12">
+  <title>Acceso administrador · Portfolio</title>
+  <style>
+    :root{color-scheme:dark;--bg:#090b12;--panel:#10131e;--line:#394154;--text:#f4f6fb;--muted:#aeb7c8;--accent:#8b7cff;--teal:#45d6c5}
+    *{box-sizing:border-box}body{min-height:100vh;margin:0;display:grid;place-items:center;padding:20px;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,sans-serif}
+    main{width:min(440px,100%);padding:clamp(24px,6vw,42px);border:1px solid var(--line);border-radius:20px;background:var(--panel);box-shadow:0 24px 70px #0008}
+    h1{margin:0 0 24px;font-size:clamp(25px,5vw,34px)}form p{display:grid;gap:7px;margin:0 0 18px}label{color:#dce1ec;font-size:14px;font-weight:600}
+    input{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0c0f18;color:var(--text);font:inherit}
+    input:focus-visible,button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}button{min-height:46px;padding:0 20px;border:0;border-radius:10px;background:var(--accent);color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer}
+    small,[role=alert]{color:#ff9ba7}[role=alert]{padding:10px 12px;border:1px solid #783d4a;border-radius:9px}
+  </style>
+</head>
+<body>
+<main><h1>Acceso de administración</h1>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}<p role="alert">{{ message }}</p>{% endfor %}
+  {% endwith %}
+  <form method="post">{{ form.hidden_tag() }}
+    <p>{{ form.username.label }} {{ form.username(autocomplete="username") }}{% for error in form.username.errors %}<small>{{ error }}</small>{% endfor %}</p>
+    <p>{{ form.password.label }} {{ form.password(autocomplete="current-password") }}{% for error in form.password.errors %}<small>{{ error }}</small>{% endfor %}</p>
+    {{ form.submit() }}
+  </form>
+</main></body></html>

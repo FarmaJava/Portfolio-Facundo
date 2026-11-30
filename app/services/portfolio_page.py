@@ -1,6 +1,7 @@
 """Assemble public page data with eager-loaded SQL queries."""
 import re
 from urllib.parse import quote_plus, urlsplit
+from sqlalchemy import case
 from sqlalchemy.orm import selectinload
 from ..models import Profile, Experience, Education, Skill, Project, Technology, SocialLink
 
@@ -40,7 +41,9 @@ class PortfolioPageService:
         education = Education.query.order_by(Education.sort_order, Education.start_date.desc()).all()
         skills = Skill.query.order_by(Skill.sort_order, Skill.name).all()
         projects = (Project.query.options(selectinload(Project.technologies))
-                    .order_by(Project.sort_order, Project.completed_on.desc(), Project.id.desc()).all())
+                    .order_by(Project.sort_order,
+                              case((Project.completed_on.is_(None), 1), else_=0),
+                              Project.completed_on.desc(), Project.id.desc()).all())
         social_links = SocialLink.query.order_by(SocialLink.sort_order, SocialLink.id).all()
         technologies = Technology.query.order_by(Technology.name).all()
         project_cards = [{"project": p, "repository_url": safe_http_url(p.repository_url),

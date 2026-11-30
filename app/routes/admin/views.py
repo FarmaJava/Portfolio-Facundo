@@ -1,12 +1,14 @@
 """Protected administrator dashboard and reusable resource CRUD routes."""
 from flask import abort, flash, jsonify, redirect, render_template, request, url_for
 from sqlalchemy import asc
+from wtforms import SelectChoice
 from ...extensions import db
 from ...forms import (AdminProfileForm, ExperienceForm, EducationForm, SkillForm,
                       ProjectForm, SocialLinkForm, TechnologyForm, DeleteForm)
 from ...models import Profile, Experience, Education, Skill, Project, Technology, SocialLink
 from ...services.admin_crud import (ResourceSpec, ModelCrudService, ProfileCrudService,
-                                    ProjectCrudService, TechnologyCrudService, AdminOperationError)
+                                    ProjectCrudService, TechnologyCrudService, SkillCrudService,
+                                    AdminOperationError)
 from ..admin import admin_bp
 
 RESOURCE_SPECS = {
@@ -50,12 +52,13 @@ def get_service(resource):
     if spec is None: abort(404)
     if resource == 'technologies': return TechnologyCrudService(spec)
     if resource == 'projects': return ProjectCrudService(spec)
+    if resource == 'skills': return SkillCrudService(spec)
     return ModelCrudService(spec)
 
 
 def setup_form(service, form, record=None):
     if isinstance(form, ProjectForm):
-        form.technology_ids.choices = [(item.id, item.name) for item in Technology.query.order_by(Technology.name).all()]
+        form.technology_ids.choices = [SelectChoice(str(item.id), item.name) for item in Technology.query.order_by(Technology.name).all()]
         if record is not None and not form.is_submitted():
             form.technology_ids.data = [item.id for item in record.technologies]
     return form

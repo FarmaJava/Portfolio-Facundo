@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ocurrió un problema al procesar la solicitud.">
+  <meta name="theme-color" content="#090b12">
+  <title>Error del servidor · Portfolio</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon/favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/portfolio.css') }}">
+</head>
+<body><main class="error-page"><p class="eyebrow">ERROR 500</p><h1>Ocurrió un problema</h1><p>No pudimos completar la solicitud. Probá de nuevo en unos minutos.</p><a class="button button-primary" href="{{ url_for('public.index') }}">Volver al portfolio</a></main></body>
+</html>

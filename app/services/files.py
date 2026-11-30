@@ -4,7 +4,7 @@ from pathlib import Path
 from uuid import uuid4
 from werkzeug.utils import secure_filename
 from flask import current_app
-from PIL import Image
+from PIL import Image, ImageOps
 from pypdf import PdfReader
 
 IMAGE_EXTENSIONS = {'png': 'PNG', 'jpg': 'JPEG', 'jpeg': 'JPEG', 'webp': 'WEBP'}
@@ -12,6 +12,7 @@ ALLOWED = {'profile': set(IMAGE_EXTENSIONS), 'project': set(IMAGE_EXTENSIONS),
            'education': set(IMAGE_EXTENSIONS), 'cv': {'pdf'}}
 MAX_BYTES = {'profile': 5 * 1024 * 1024, 'project': 5 * 1024 * 1024,
              'education': 2 * 1024 * 1024, 'cv': 8 * 1024 * 1024}
+MAX_DIMENSIONS = {'profile': (2400, 1600), 'project': (1920, 1200), 'education': (1200, 1200)}
 
 class UploadError(ValueError):
     pass
@@ -46,6 +47,29 @@ class FileStorageService:
                 image.verify()
                 if actual_format != IMAGE_EXTENSIONS[extension]:
                     raise UploadError('La extensión no coincide con el formato real de la imagen.')
+                image = ImageOps.exif_transpose(Image.open(BytesIO(data)))
+                image.thumbnail(MAX_DIMENSIONS[purpose], Image.Resampling.LANCZOS)
+                has_alpha = 'A' in image.getbands() or 'transparency' in image.info
+                if actual_format == 'JPEG':
+                    if has_alpha:
+                        rgba = image.convert('RGBA')
+                        background = Image.new('RGB', rgba.size, 'white')
+                        background.paste(rgba, mask=rgba.getchannel('A'))
+                        image = background
+                    else:
+                        image = image.convert('RGB')
+                elif actual_format in {'PNG', 'WEBP'}:
+                    image = image.convert('RGBA' if has_alpha else 'RGB')
+                optimized = BytesIO()
+                if actual_format == 'JPEG':
+                    image.save(optimized, format='JPEG', quality=84, optimize=True, progressive=True)
+                elif actual_format == 'WEBP':
+                    image.save(optimized, format='WEBP', quality=82, method=4)
+                else:
+                    image.save(optimized, format='PNG', optimize=True)
+                data = optimized.getvalue()
+                if not data or len(data) > MAX_BYTES[purpose]:
+                    raise UploadError('La imagen optimizada supera el tamaño permitido.')
             except UploadError:
                 raise
             except Exception as exc:

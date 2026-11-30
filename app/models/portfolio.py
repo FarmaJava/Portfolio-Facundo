@@ -1,5 +1,4 @@
 """Portfolio content models and normalized project/technology association."""
-from datetime import date
 from ..extensions import db
 from .base import TimestampedEntity
 
@@ -82,7 +81,8 @@ class Project(TimestampedEntity):
     repository_url = db.Column(db.String(500))
     demo_url = db.Column(db.String(500))
     sort_order = db.Column(db.Integer, nullable=False, default=0)
-    technologies = db.relationship('Technology', secondary='project_technologies', back_populates='projects')
+    technologies = db.relationship('Technology', secondary='project_technologies',
+                                  back_populates='projects', order_by='Technology.name')
     def display_label(self): return self.name
 
 class Technology(TimestampedEntity):
@@ -90,7 +90,8 @@ class Technology(TimestampedEntity):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(80), unique=True, nullable=False)
     slug = db.Column(db.String(90), unique=True, nullable=False)
-    projects = db.relationship('Project', secondary='project_technologies', back_populates='technologies')
+    projects = db.relationship('Project', secondary='project_technologies',
+                               back_populates='technologies', order_by='Project.name')
     def display_label(self): return self.name
 
 class ProjectTechnology(db.Model):

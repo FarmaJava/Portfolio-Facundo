@@ -1,0 +1,16 @@
+"""Branded HTTP error pages that do not depend on database-backed page data."""
+from flask import render_template
+
+
+def register_error_handlers(app):
+    @app.errorhandler(404)
+    def not_found(_error):
+        return render_template('errors/404.html'), 404
+
+    @app.errorhandler(500)
+    def internal_error(_error):
+        return render_template('errors/500.html'), 500
+
+    @app.errorhandler(413)
+    def request_too_large(_error):
+        return render_template('errors/413.html'), 413

@@ -5,13 +5,33 @@ from .extensions import db
 from .models import User, Profile
 
 def register_cli(app):
+    @app.cli.command('check-db')
+    @click.option('--verbose', is_flag=True, help='Incluye el traceback de los diagnósticos fallidos.')
+    def check_db(verbose):
+        """Check connectivity, schema, migration head and MariaDB table engines."""
+        from .services.database_check import run_database_checks
+        results = run_database_checks(verbose=verbose)
+        failed = False
+        for label, passed, details in results:
+            if passed is None:
+                prefix = click.style('N/A', fg='yellow')
+            elif passed:
+                prefix = click.style('OK', fg='green')
+            else:
+                prefix = click.style('ERROR', fg='red')
+                failed = True
+            click.echo(f'[{prefix}] {label}: {details}')
+        if failed:
+            raise click.ClickException('La comprobación encontró problemas.')
+
     @app.cli.command('create-admin')
     @click.option('--username', prompt='Nombre de usuario')
     def create_admin(username):
         """Create the first administrator; prompts for password without echo."""
         username = username.strip()
         if not username or len(username) > 80: raise click.ClickException('Usuario inválido (1 a 80 caracteres).')
-        if User.query.filter_by(username=username).first(): raise click.ClickException('Ese usuario ya existe.')
+        if any(user.username.lower() == username.lower() for user in User.query.all()):
+            raise click.ClickException('Ese usuario ya existe.')
         password = getpass('Contraseña (mínimo 12 caracteres): ')
         confirm = getpass('Repetir contraseña: ')
         if password != confirm: raise click.ClickException('Las contraseñas no coinciden.')
@@ -37,7 +57,7 @@ def register_cli(app):
         if profile and any((profile.full_name, profile.headline, profile.introduction, profile.about,
                             profile.location, profile.photo_filename, profile.banner_filename, profile.cv_filename)):
             raise click.ClickException('El perfil ya tiene contenido. seed-demo no lo sobrescribe.')
-        if Project.query.filter(Project.name.startswith(marker)).first():
+        if any(project.name.startswith(marker) for project in Project.query.all()):
             raise click.ClickException('Ya existen datos demo; usa clear-demo antes de repetir seed-demo.')
         try:
             profile = Profile.get_or_create()
@@ -77,12 +97,15 @@ def register_cli(app):
         """Remove only rows that still carry the explicit provisional marker."""
         from .models import Experience, Education, Skill, Project, Technology, SocialLink
         marker = '[PROVISIONAL]'
-        projects = Project.query.filter(Project.name.startswith(marker)).all()
+        # Python prefix matching is case-sensitive, unlike common MariaDB collations.
+        projects = [project for project in Project.query.all() if project.name.startswith(marker)]
         for project in projects:
             db.session.delete(project)
         for model, field in ((Experience, Experience.position), (Education, Education.qualification),
                              (Skill, Skill.name), (Technology, Technology.name), (SocialLink, SocialLink.label)):
-            for row in model.query.filter(field.startswith(marker)).all():
+            for row in model.query.all():
+                if not (getattr(row, field.key) or '').startswith(marker):
+                    continue
                 db.session.delete(row)
         profile = Profile.query.filter_by(full_name=f'{marker} Perfil de demostración').first()
         if profile:

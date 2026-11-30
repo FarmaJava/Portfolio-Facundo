@@ -1,6 +1,7 @@
 """Administrator account model; public registration is intentionally absent."""
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
+import re
 from ..extensions import db, login_manager
 from .base import TimestampedEntity
 
@@ -12,7 +13,10 @@ class User(UserMixin, TimestampedEntity):
     is_active = db.Column(db.Boolean, nullable=False, default=True)
     def __init__(self, username, password=None, **kwargs):
         super().__init__(**kwargs)
-        self.username = username.strip()
+        normalized_username = (username or '').strip().lower()
+        if not re.fullmatch(r'[a-z0-9_.-]{1,80}', normalized_username):
+            raise ValueError('El usuario solo puede contener letras ASCII, números, punto, guion y guion bajo.')
+        self.username = normalized_username
         if password:
             self.set_password(password)
     # ENCAPSULAMIENTO: el hash es privado y solo se modifica mediante este método.

@@ -1,10 +1,10 @@
 # Portfolio Full Stack — backend
 
-Aplicación Flask del proyecto integrador: portfolio público y panel administrativo. La etapa actual cubre el CRUD del panel; los controles inline y modales desde la vista pública quedan para la etapa 4B.
+Aplicación Flask del proyecto integrador: portfolio público, panel administrativo y edición modal desde la vista pública. Esta etapa audita seguridad, compatibilidad de base de datos y pruebas.
 
 ## Requisitos
 
-Python 3.11+ (recomendado), MySQL 8+ y pip. En PowerShell:
+Python 3.11+ (recomendado), MariaDB 10.11 o MySQL 8.0.16+ y pip. En PowerShell:
 
 ```powershell
 py -m venv .venv
@@ -25,6 +25,18 @@ flask --app run.py db upgrade
 
 Revisá cada migración nueva antes de aplicarla a producción.
 
+Para revisar la conexión, tablas, claves foráneas, motor InnoDB y estado de migraciones:
+
+```powershell
+flask --app run.py check-db
+```
+
+Si una comprobación falla, su detalle aparece en la línea `[ERROR]`; agregá `--verbose` para ver también el traceback:
+
+```powershell
+flask --app run.py check-db --verbose
+```
+
 ## Administrador
 
 ```powershell
@@ -39,13 +51,15 @@ El comando solicita usuario y contraseña en la terminal, oculta la contraseña,
 flask --app run.py run --debug
 ```
 
+`--debug` es solo para desarrollo. En producción usá `FLASK_CONFIG=production`, definí `SECRET_KEY`, `DATABASE_URL` (o `MYSQL_ADDON_URI`) y `SESSION_COOKIE_SECURE=true`, y ejecutá detrás de HTTPS sin `FLASK_DEBUG`.
+
 Portfolio público: `/`; CV: `/cv`; salud: `/health`; autenticación: `/auth/login`; endpoint administrativo protegido: `/admin/`; lectura base de perfil: `/api/profile`.
 
 Para probar el aspecto con datos explícitamente ficticios: `flask --app run.py seed-demo`. Para borrarlos: `flask --app run.py clear-demo`.
 
 ## Panel de administración
 
-Ingresá desde `/auth/login`. El sidebar permite editar perfil, experiencias, educación, habilidades, proyectos, redes/contactos y tecnologías. Las tecnologías se incorporan desde el formulario de proyectos; no se pueden borrar mientras estén asociadas. Cada POST usa CSRF.
+Ingresá desde `/auth/login`. El sidebar permite editar perfil, experiencias, educación, habilidades, proyectos, redes/contactos y tecnologías. En la vista pública, una sesión activa muestra controles de edición y modales. Las tecnologías se incorporan desde el formulario de proyectos; no se pueden borrar mientras estén asociadas. Cada POST usa CSRF.
 
 Las imágenes y el CV se guardan bajo `instance/uploads`, fuera de `static`. Configurá `SESSION_COOKIE_SECURE=true` cuando el sitio esté servido sobre HTTPS.
 

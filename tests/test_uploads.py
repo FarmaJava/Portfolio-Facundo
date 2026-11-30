@@ -49,3 +49,12 @@ def test_oversized_upload_is_rejected_before_decode(app,tmp_path):
         try: FileStorageService().save(upload(payload,'large.png'),'profile')
         except UploadError as exc: assert 'supera el tamaño' in str(exc)
         else: assert False, 'oversized upload should be rejected'
+
+def test_large_image_is_resized_and_reencoded(app,tmp_path):
+    app.config['UPLOAD_FOLDER']=str(tmp_path)
+    source=BytesIO(); Image.new('RGB',(3200,2200),color='navy').save(source,format='PNG')
+    with app.app_context():
+        relative=FileStorageService().save(upload(source.getvalue(),'large.png'),'project')
+        with Image.open(tmp_path/relative) as saved:
+            assert saved.width <= 1920 and saved.height <= 1200
+            assert saved.format == 'PNG'
