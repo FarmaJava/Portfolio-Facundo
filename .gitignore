@@ -1,6 +1,10 @@
 .env
+.env.*
+!.env.example
+.flaskenv
 .venv/
 venv/
+env/
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -8,6 +12,10 @@ __pycache__/
 .coverage
 htmlcov/
 instance/
+uploads/
+static/uploads/*
+!static/uploads/.gitkeep
 *.sqlite
 *.db
 .DS_Store
+Thumbs.db

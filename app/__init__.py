@@ -1,4 +1,5 @@
 """Flask application factory and extension wiring."""
+import os
 from flask import Flask
 from config import config_by_name
 from .extensions import db, migrate, login_manager, csrf
@@ -27,6 +28,14 @@ def create_app(config_name=None, test_config=None):
         app.config.update(test_config)
     if selected_config == 'production':
         app.config['DEBUG'] = False
+    # Keep each process's MySQL connections bounded for small managed database plans.
+    if app.config['SQLALCHEMY_DATABASE_URI'].startswith(('mysql://', 'mysql+')):
+        app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
+            'pool_size': int(os.getenv('DB_POOL_SIZE', '1')),
+            'max_overflow': int(os.getenv('DB_MAX_OVERFLOW', '0')),
+            'pool_recycle': int(os.getenv('DB_POOL_RECYCLE', '1800')),
+            'pool_pre_ping': True,
+        }
     db.init_app(app)
     migrate.init_app(app, db)
     login_manager.init_app(app)
