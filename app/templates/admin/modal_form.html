@@ -1,0 +1,12 @@
+<div class="modal-backdrop" data-modal-backdrop>
+<section class="edit-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" data-modal-dialog data-focus-field="{{ focus }}">
+  <header class="modal-header"><div><p class="eyebrow">EDICIÓN DEL PORTFOLIO</p><h2 id="modal-title">{{ title }}</h2></div><button class="modal-close" type="button" data-modal-close aria-label="Cerrar ventana"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></header>
+  <div class="modal-content">
+    {% if error_message %}<p class="modal-error" role="alert">{{ error_message }}</p>{% endif %}
+    <form class="modal-edit-form" method="post" action="{{ action_url }}" enctype="multipart/form-data" data-modal-form>
+      {% include 'admin/_form_fields.html' %}
+      {% if existing_files %}<div class="current-files"><h3>Archivos actuales</h3><div>{% for key,file in existing_files.items() %}<a href="{{ file.url }}" target="_blank" rel="noopener noreferrer"><i class="fa-solid {% if key == 'cv' %}fa-file-pdf{% else %}fa-image{% endif %}" aria-hidden="true"></i> {{ key|replace('_',' ')|title }}: {{ file.name }}</a>{% endfor %}</div></div>{% endif %}
+      <footer class="modal-actions"><button class="button button-primary" type="submit">{{ form.submit.label.text }}</button><button class="button button-quiet" type="button" data-modal-close>Cancelar</button></footer>
+    </form>
+  </div>
+</section></div>

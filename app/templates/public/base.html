@@ -7,12 +7,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" referrerpolicy="no-referrer">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/portfolio.css') }}"><script src="{{ url_for('static', filename='js/portfolio.js') }}" defer></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/portfolio.css') }}"><script src="{{ url_for('static', filename='js/portfolio.js') }}" defer></script>{% if current_user.is_authenticated %}<script src="{{ url_for('static', filename='js/editor-modal.js') }}" defer></script>{% endif %}
 </head><body><a class="skip-link" href="#main">Saltar al contenido</a>
-{% include 'public/partials/header.html' %}<main id="main">
+{% include 'public/partials/header.html' %}{% if current_user.is_authenticated %}{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="editor-flash container" role="status">{% for category,message in messages %}<p class="flash-{{ category }}">{{ message }}</p>{% endfor %}</div>{% endif %}{% endwith %}{% endif %}<main id="main">
 {% include 'public/partials/hero.html' %}{% include 'public/partials/about.html' %}
 {% include 'public/partials/experience.html' %}{% include 'public/partials/education.html' %}
 {% include 'public/partials/skills.html' %}{% include 'public/partials/projects.html' %}
 {% include 'public/partials/contact.html' %}</main>{% include 'public/partials/footer.html' %}
-{% if current_user.is_authenticated %}<div class="admin-modal-host" data-admin-modal-host aria-hidden="true"></div>{% endif %}
+{% if current_user.is_authenticated %}<div class="admin-modal-host" id="editor-modal-root" data-admin-modal-host aria-hidden="true"></div>{% endif %}
 </body></html>

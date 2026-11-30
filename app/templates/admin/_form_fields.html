@@ -1,0 +1,7 @@
+{{ form.hidden_tag() }}
+<div class="form-grid">{% for field in form %}{% if field.type not in ['CSRFTokenField','SubmitField'] %}
+<div class="form-field {% if field.type == 'TextAreaField' %}field-wide{% elif field.type == 'BooleanField' %}check-field{% endif %}" data-field-name="{{ field.name }}">
+{% if field.type == 'BooleanField' %}<label class="check-label">{{ field() }}<span>{{ field.label.text }}</span></label>
+{% else %}<label for="{{ field.id }}">{{ field.label.text }}{% if field.flags.required %}<span class="required-mark"> *</span>{% endif %}</label>
+{% if field.type == 'TextAreaField' %}{{ field(rows=5, class='form-control') }}{% elif field.type == 'FileField' %}{{ field(class='form-control file-control', accept='.pdf' if field.name == 'cv' else 'image/png,image/jpeg,image/webp') }}{% elif field.type == 'SelectMultipleField' %}{{ field(class='form-control select-multiple', size=5) }}{% else %}{{ field(class='form-control') }}{% endif %}{% endif %}
+{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>{% endif %}{% endfor %}</div>

@@ -1,0 +1,7 @@
+<div class="modal-backdrop" data-modal-backdrop>
+<section class="edit-modal delete-modal" role="dialog" aria-modal="true" aria-labelledby="modal-delete-title" data-modal-dialog>
+  <header class="modal-header"><div><p class="eyebrow">CONFIRMAR ACCIÓN</p><h2 id="modal-delete-title">Eliminar elemento</h2></div><button class="modal-close" type="button" data-modal-close aria-label="Cerrar ventana"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></header>
+  <div class="modal-content"><p>¿Querés eliminar <strong>{{ item_label }}</strong>? Esta acción no se puede deshacer.</p>{% if error_message %}<p class="modal-error" role="alert">{{ error_message }}</p>{% endif %}
+    <form method="post" action="{{ action_url }}" data-modal-form>{{ form.hidden_tag() }}<footer class="modal-actions"><button class="button button-danger" type="submit">Sí, eliminar</button><button class="button button-quiet" type="button" data-modal-close>Cancelar</button></footer></form>
+  </div>
+</section></div>

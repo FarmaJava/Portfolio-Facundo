@@ -1,8 +1,17 @@
 {% macro section_heading(eyebrow, title, description='') -%}
 <div class="section-heading reveal"><p class="eyebrow">{{ eyebrow }}</p><h2>{{ title }}</h2>{% if description %}<p class="section-description">{{ description }}</p>{% endif %}</div>
 {%- endmacro %}
+{% macro add_control(resource, label, category=None) -%}
+<button class="editor-button editor-add" type="button" data-modal-url="{{ url_for('admin.modal_form', resource=resource, category=category) }}" aria-label="{{ label }}"><i class="fa-solid fa-plus" aria-hidden="true"></i><span>{{ label }}</span></button>
+{%- endmacro %}
+{% macro edit_control(resource, record_id=None, label='Editar', focus=None) -%}
+<button class="editor-button editor-edit" type="button" data-modal-url="{{ url_for('admin.modal_form', resource=resource, record_id=record_id, focus=focus) }}" aria-label="{{ label }}"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
+{%- endmacro %}
+{% macro delete_control(resource, record_id, label='Eliminar') -%}
+<button class="editor-button editor-delete" type="button" data-modal-url="{{ url_for('admin.modal_delete', resource=resource, record_id=record_id) }}" aria-label="{{ label }}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+{%- endmacro %}
 {% macro skill_ring(skill) -%}
-<article class="skill-card reveal"><div class="skill-ring" style="--skill-level: {{ skill.level }}" role="meter" aria-label="{{ skill.name }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ skill.level }}"><span>{{ skill.level }}<small>%</small></span></div><h3>{{ skill.name }}</h3></article>
+<article class="skill-card reveal"><div class="skill-ring" style="--skill-level: {{ skill.level }}" role="meter" aria-label="{{ skill.name }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ skill.level }}"><span>{{ skill.level }}<small>%</small></span></div><h3>{{ skill.name }}</h3>{% if current_user.is_authenticated %}<div class="public-row-actions">{{ edit_control('skills', skill.id, 'Editar habilidad ' ~ skill.name) }}{{ delete_control('skills', skill.id, 'Eliminar habilidad ' ~ skill.name) }}</div>{% endif %}</article>
 {%- endmacro %}
 {% macro social_icon(link) -%}
 {% if link.icon %}<i class="{{ link.icon }}" aria-hidden="true"></i>{% else %}<i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>{% endif %}

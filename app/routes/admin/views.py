@@ -1,5 +1,5 @@
 """Protected administrator dashboard and reusable resource CRUD routes."""
-from flask import abort, current_app, flash, redirect, render_template, url_for
+from flask import abort, flash, jsonify, redirect, render_template, request, url_for
 from sqlalchemy import asc
 from ...extensions import db
 from ...forms import (AdminProfileForm, ExperienceForm, EducationForm, SkillForm,
@@ -170,3 +170,67 @@ def _title(resource):
               'projects': 'Proyectos', 'social-links': 'Redes y contactos', 'technologies': 'Tecnologías'}
     if resource not in titles: abort(404)
     return titles[resource]
+
+
+@admin_bp.route('/modal/<resource>', methods=['GET', 'POST'])
+@admin_bp.route('/modal/<resource>/<int:record_id>', methods=['GET', 'POST'])
+def modal_form(resource, record_id=None):
+    """Return the shared 4A form as a fragment, or save it through the same service."""
+    if resource == 'profile':
+        if record_id is not None: abort(404)
+        service = ProfileCrudService(PROFILE_SPEC)
+    else:
+        if resource == 'technologies': abort(404)
+        service = get_service(resource)
+    record = service.get_record(record_id) if record_id is not None or resource == 'profile' else service.create_record()
+    form = service.spec.form_class(obj=record)
+    setup_form(service, form, record)
+    focus = request.args.get('focus', '')
+    if resource == 'skills' and record_id is None and request.method == 'GET':
+        requested_category = request.args.get('category')
+        if requested_category in {'hard', 'soft'}: form.category.data = requested_category
+    action_url = request.path
+    if request.args.get('focus'):
+        action_url += '?focus=' + request.args['focus']
+    if form.validate_on_submit():
+        try:
+            service.save(form, record)
+            message = 'Perfil actualizado.' if resource == 'profile' else f'{_singular_title(resource)} guardado correctamente.'
+            flash(message, 'success')
+            return jsonify({'ok': True, 'message': message})
+        except AdminOperationError as exc:
+            return render_template('admin/modal_form.html', title=_modal_title(resource, record_id),
+                                   section=resource, form=form, record=record, focus=focus,
+                                   action_url=action_url, error_message=str(exc),
+                                   existing_files=existing_files(record, service.spec)), 422
+    if request.method == 'POST':
+        return render_template('admin/modal_form.html', title=_modal_title(resource, record_id),
+                               section=resource, form=form, record=record, focus=focus,
+                               action_url=action_url, existing_files=existing_files(record, service.spec)), 422
+    return render_template('admin/modal_form.html', title=_modal_title(resource, record_id),
+                           section=resource, form=form, record=record, focus=focus,
+                           action_url=action_url, existing_files=existing_files(record, service.spec))
+
+
+@admin_bp.route('/modal/<resource>/<int:record_id>/delete', methods=['GET', 'POST'])
+def modal_delete(resource, record_id):
+    if resource == 'profile' or resource == 'technologies': abort(404)
+    service = get_service(resource)
+    record = service.get_record(record_id)
+    form = DeleteForm()
+    if form.validate_on_submit():
+        try:
+            service.delete(record)
+            message = f'{_singular_title(resource)} eliminado correctamente.'
+            flash(message, 'success')
+            return jsonify({'ok': True, 'message': message})
+        except AdminOperationError as exc:
+            return render_template('admin/modal_delete.html', form=form, action_url=request.path,
+                                   item_label=record.display_label(), error_message=str(exc)), 409
+    return render_template('admin/modal_delete.html', form=form, action_url=request.path,
+                           item_label=record.display_label())
+
+
+def _modal_title(resource, record_id):
+    if resource == 'profile': return 'Editar perfil'
+    return f'{"Editar" if record_id is not None else "Agregar"} {_singular_title(resource).lower()}'
