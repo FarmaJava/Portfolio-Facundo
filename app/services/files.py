@@ -5,8 +5,8 @@ from werkzeug.utils import secure_filename
 from flask import current_app
 from PIL import Image
 
-ALLOWED = {'profile': {'png', 'jpg', 'jpeg', 'webp'}, 'project': {'png', 'jpg', 'jpeg', 'webp'}, 'cv': {'pdf'}}
-MAX_BYTES = {'profile': 5 * 1024 * 1024, 'project': 5 * 1024 * 1024, 'cv': 8 * 1024 * 1024}
+ALLOWED = {'profile': {'png', 'jpg', 'jpeg', 'webp'}, 'project': {'png', 'jpg', 'jpeg', 'webp'}, 'education': {'png', 'jpg', 'jpeg', 'webp'}, 'cv': {'pdf'}}
+MAX_BYTES = {'profile': 5 * 1024 * 1024, 'project': 5 * 1024 * 1024, 'education': 2 * 1024 * 1024, 'cv': 8 * 1024 * 1024}
 class UploadError(ValueError): pass
 class FileStorageService:
     """Abstraction boundary for upload validation and persistence."""

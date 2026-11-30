@@ -1,0 +1,9 @@
+{% macro section_heading(eyebrow, title, description='') -%}
+<div class="section-heading reveal"><p class="eyebrow">{{ eyebrow }}</p><h2>{{ title }}</h2>{% if description %}<p class="section-description">{{ description }}</p>{% endif %}</div>
+{%- endmacro %}
+{% macro skill_ring(skill) -%}
+<article class="skill-card reveal"><div class="skill-ring" style="--skill-level: {{ skill.level }}" role="meter" aria-label="{{ skill.name }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ skill.level }}"><span>{{ skill.level }}<small>%</small></span></div><h3>{{ skill.name }}</h3></article>
+{%- endmacro %}
+{% macro social_icon(link) -%}
+{% if link.icon %}<i class="{{ link.icon }}" aria-hidden="true"></i>{% else %}<i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>{% endif %}
+{%- endmacro %}

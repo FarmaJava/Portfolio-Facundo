@@ -39,7 +39,9 @@ El comando solicita usuario y contraseña en la terminal, oculta la contraseña,
 flask --app run.py run --debug
 ```
 
-Salud: `/health`; autenticación: `/auth/login`; endpoint administrativo protegido: `/admin/`; lectura base de perfil: `/api/profile`.
+Portfolio público: `/`; CV: `/cv`; salud: `/health`; autenticación: `/auth/login`; endpoint administrativo protegido: `/admin/`; lectura base de perfil: `/api/profile`.
+
+Para probar el aspecto con datos explícitamente ficticios: `flask --app run.py seed-demo`. Para borrarlos: `flask --app run.py clear-demo`.
 
 ## Pruebas
 

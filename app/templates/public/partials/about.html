@@ -1,0 +1,2 @@
+{% from 'public/macros.html' import section_heading %}
+<section class="section section-about" id="sobre-mi"><div class="container about-grid"><div>{{ section_heading('Un poco sobre mí', 'Acerca de mí') }}</div><div class="about-copy reveal">{% if profile and profile.about %}<p>{{ profile.about }}</p>{% else %}<p>La información sobre formación, intereses y objetivos profesionales se completará próximamente.</p>{% endif %}</div></div></section>

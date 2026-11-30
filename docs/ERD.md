@@ -3,9 +3,9 @@
 PK = clave primaria; FK = clave foránea; UK = único.
 
 - users(id PK, username UK, password_hash, is_active, created_at, updated_at)
-- profile(id PK, full_name, headline, introduction, about, location, photo_filename, cv_filename, created_at, updated_at)
+- profile(id PK, full_name, headline, introduction, about, location, banner_filename, photo_filename, cv_filename, created_at, updated_at)
 - experiences(id PK, company, position, description, activities, start_date, end_date, sort_order, created_at, updated_at)
-- education(id PK, institution, qualification, description, start_date, end_date, status, sort_order, created_at, updated_at)
+- education(id PK, institution, institution_logo_filename, qualification, description, start_date, end_date, status, sort_order, created_at, updated_at)
 - skills(id PK, name, category, level, sort_order, UNIQUE(name, category), created_at, updated_at)
 - projects(id PK, name, description, image_filename, completed_on, repository_url, demo_url, sort_order, created_at, updated_at)
 - technologies(id PK, name UK, slug UK, created_at, updated_at)

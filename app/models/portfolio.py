@@ -11,6 +11,7 @@ class Profile(TimestampedEntity):
     introduction = db.Column(db.Text, nullable=False, default='')
     about = db.Column(db.Text, nullable=False, default='')
     location = db.Column(db.String(160))
+    banner_filename = db.Column(db.String(255))
     photo_filename = db.Column(db.String(255))
     cv_filename = db.Column(db.String(255))
     @classmethod
@@ -49,6 +50,7 @@ class Education(TimestampedEntity):
     __tablename__ = 'education'
     id = db.Column(db.Integer, primary_key=True)
     institution = db.Column(db.String(180), nullable=False)
+    institution_logo_filename = db.Column(db.String(255))
     qualification = db.Column(db.String(180), nullable=False)
     description = db.Column(db.Text, nullable=False, default='')
     start_date = db.Column(db.Date, nullable=False)
